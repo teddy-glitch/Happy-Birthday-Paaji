@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday, Paaji! 🎉</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fredoka:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff69b4;
+      --pink-glow: rgba(255, 105, 180, 0.75);
+      --cream: #fffdf5;
+      --bg: #050508;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: manipulation;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* ================= SCENE 1: MATRIX INTRO ================= */
+    #scene-matrix { z-index: 5; }
+
+    .matrix-text {
+      position: relative;
+      z-index: 2;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(3.2rem, 15vw, 7rem);
+      font-weight: 700;
+      color: #ffd6ec;
+      text-shadow: 0 0 18px var(--pink), 0 0 40px var(--pink-glow);
+      text-align: center;
+      padding: 0 16px;
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .matrix-heart {
+      font-size: clamp(6rem, 25vw, 11rem);
+      color: #ff99cc;
+      filter: drop-shadow(0 0 25px var(--pink));
+      animation: heartbeat 0.9s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+
+    /* ================= SCENE 2: STARRY CELEBRATION ================= */
+    #scene-celebrate {
+      z-index: 4;
+      gap: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .candle-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2rem, 8.5vw, 3.6rem);
+      letter-spacing: 2px;
+      color: #ffe866;
+      text-shadow: 0 0 16px rgba(255, 224, 102, 0.8), 0 3px 0 #ff8c42;
+      line-height: 1.15;
+    }
+
+    .cute-mascot {
+      font-size: clamp(5rem, 20vw, 7.5rem);
+      animation: bounce 1.4s infinite ease-in-out;
+      filter: drop-shadow(0 8px 18px rgba(255, 255, 255, 0.25));
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    .btn-next {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #ff7eb3, #ff4da6);
+      color: #fff;
+      border: none;
+      padding: 13px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 77, 166, 0.45);
+    }
+
+    /* ================= SCENE 3: FLIPBOOK CARD ================= */
+    #scene-card {
+      z-index: 4;
+      padding: 16px;
+      gap: 18px;
+    }
+
+    .message-box {
+      width: min(92vw, 520px);
+      min-height: 82px;
+      background: var(--cream);
+      color: #4a3b42;
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.35rem, 5vw, 1.85rem);
+      line-height: 1.3;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .message-box::after {
+      content: "💕";
+      position: absolute;
+      top: -10px;
+      right: 14px;
+      font-size: 1.3rem;
+    }
+
+    .book-wrapper {
+      perspective: 1400px;
+      width: min(88vw, 330px);
+      height: min(56vh, 420px);
+      position: relative;
+    }
+
+    .card-stack {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .card-page {
+      position: absolute;
+      inset: 0;
+      background: #1b1318;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transform-origin: left center;
+      transition: transform 0.75s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid #fff;
+    }
+
+    .card-page img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .card-cover {
+      background: linear-gradient(160deg, #fffdf5, #fff0f5);
+      color: #ff4da6;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    .card-cover .cover-heart {
+      font-size: 4rem;
+      animation: heartbeat 1.2s infinite ease-in-out;
+    }
+
+    .card-cover h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      color: #ff4da6;
+    }
+
+    .card-cover p {
+      font-size: 0.95rem;
+      color: #6b525e;
+    }
+
+    .card-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.76));
+      color: #fff;
+      padding: 26px 14px 12px;
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .card-page.flipped {
+      transform: rotateY(-165deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tap-hint {
+      font-size: 0.85rem;
+      color: #ffbddb;
+      text-align: center;
+      animation: pulseHint 1.6s infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= SCENE 4: HEART COLLAGE ================= */
+    #scene-collage {
+      z-index: 4;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    .collage-heading {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      color: #ffcce6;
+      text-shadow: 0 0 14px var(--pink);
+      text-align: center;
+      z-index: 2;
+    }
+
+    .heart-stage {
+      position: relative;
+      width: min(94vw, 420px);
+      height: min(58vh, 390px);
+      z-index: 2;
+    }
+
+    .heart-tile {
+      position: absolute;
+      width: clamp(44px, 12.5vw, 62px);
+      height: clamp(44px, 12.5vw, 62px);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #ffe6f2;
+      background: #22141c;
+      box-shadow: 0 0 14px rgba(255, 105, 180, 0.85);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .heart-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .heart-tile.show {
+      opacity: 1;
+    }
+
+    .collage-sub {
+      font-size: 0.92rem;
+      color: #f3d6e4;
+      text-align: center;
+      max-width: 340px;
+      z-index: 2;
+    }
+
+    .replay-btn {
+      z-index: 2;
+      background: rgba(255, 105, 180, 0.2);
+      border: 1.5px solid #ff99cc;
+      color: #ffe6f2;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 1.1rem;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh) rotate(20deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="matrix-canvas"></canvas>
+  <canvas id="stars-canvas" style="display:none;"></canvas>
+
+  <!-- Scene 1: Matrix Intro -->
+  <section id="scene-matrix" class="scene active">
+    <div id="matrix-display" class="matrix-text">3</div>
+  </section>
+
+  <!-- Scene 2: Cute Starry Birthday -->
+  <section id="scene-celebrate" class="scene">
+    <div class="candle-title">HAPPY<br>BIRTHDAY!</div>
+    <div class="cute-mascot">🧸🎉</div>
+    <p style="color:#ffd6ec; font-size:1.05rem; max-width:300px;">
+      To my favourite human &amp; partner in crime!
+    </p>
+    <button class="btn-next" onclick="goToCard()">Open Your Surprise 💌</button>
+  </section>
+
+  <!-- Scene 3: Flipbook Card -->
+  <section id="scene-card" class="scene">
+    <div class="message-box" id="type-message">Tap the card to open it!</div>
+
+    <div class="book-wrapper">
+      <div class="card-stack" id="card-stack">
+        <div class="card-page card-cover" style="z-index: 6;" data-msg="Happy Birthday Paaji! 🎉">
+          <div class="cover-heart">❤️</div>
+          <h2>For My Best Friend</h2>
+          <p>Tap to flip through our memories ✨</p>
+        </div>
+
+        <div class="card-page" style="z-index: 5;" data-msg="Still the same iconic legend from day one! 😎">
+          <img src="https://drive.google.com/thumbnail?id=1GYywgCJxemf1YKd2J1hi1rk2ptq-LvHl&sz=w1000" alt="Paaji photo 1">
+          <div class="card-caption">Built-in attitude since childhood 🔥</div>
+        </div>
+
+        <div class="card-page" style="z-index: 4;" data-msg="Thanks for always having my back through every crazy moment. 🤝">
+          <img src="https://drive.google.com/thumbnail?id=17JsBwP_8gYthLhXWjnN9-cLlpvzItfmR&sz=w1000" alt="Paaji photo 2">
+          <div class="card-caption">The cutest troublemaker ever 🥹</div>
+        </div>
+
+        <div class="card-page" style="z-index: 3;" data-msg="As long as you're smiling and thriving, life is good. Stay unstoppable! 💪">
+          <img src="https://drive.google.com/thumbnail?id=1nkohvcZmpAjbavN3rZ_MUjumaUUryTd3&sz=w1000" alt="Paaji photo 3">
+          <div class="card-caption">Grew up to be an absolute superstar ⭐</div>
+        </div>
+
+        <div class="card-page" style="z-index: 2;" data-msg="Here's to more inside jokes, late-night talks, and zero regrets! 😂">
+          <img src="https://drive.google.com/thumbnail?id=1ySx5zkEhtcxYPMuSh_wsx4oFWC_n0N_j&sz=w1000" alt="Paaji photo 4">
+          <div class="card-caption">Forever my ride-or-die bestie 💫</div>
+        </div>
+
+        <div class="card-page" style="z-index: 1;" data-msg="One more tap for the final surprise! 💖">
+          <img src="https://drive.google.com/thumbnail?id=1pNk461WA0ImToRnaf8TqySRK0vk2r8rt&sz=w1000" alt="Paaji photo 5">
+          <div class="card-caption">Happy Birthday Paaji! 🎂</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tap-hint" id="tap-hint">Tap the card to turn the page 👆</div>
+  </section>
+
+  <!-- Scene 4: Heart Collage Finale -->
+  <section id="scene-collage" class="scene">
+    <div class="collage-heading">Happy Birthday Paaji! 💖</div>
+    <div class="heart-stage" id="heart-stage"></div>
+    <p class="collage-sub">
+      Grateful for every laugh, memory, and chaotic adventure with you. Have the best year ahead! 🥳
+    </p>
+    <button class="replay-btn" onclick="location.reload()">Replay Surprise ↺</button>
+  </section>
+
+  <script>
+    const FRIEND_NAME = "Paaji";
+
+    const photoUrls = [
+      "https://drive.google.com/thumbnail?id=1GYywgCJxemf1YKd2J1hi1rk2ptq-LvHl&sz=w1000",
+      "https://drive.google.com/thumbnail?id=17JsBwP_8gYthLhXWjnN9-cLlpvzItfmR&sz=w1000",
+      "https://drive.google.com/thumbnail?id=1nkohvcZmpAjbavN3rZ_MUjumaUUryTd3&sz=w1000",
+      "https://drive.google.com/thumbnail?id=1ySx5zkEhtcxYPMuSh_wsx4oFWC_n0N_j&sz=w1000",
+      "https://drive.google.com/thumbnail?id=1pNk461WA0ImToRnaf8TqySRK0vk2r8rt&sz=w1000"
+    ];
+
+    /* ================= MATRIX RAIN ================= */
+    const matrixCanvas = document.getElementById("matrix-canvas");
+    const mCtx = matrixCanvas.getContext("2d");
+    const chars = "HAPPYBIRTHDAYPAAJI01❤✦";
+    let drops = [];
+    let matrixRunning = true;
+
+    function resizeMatrix() {
+      matrixCanvas.width = window.innerWidth;
+      matrixCanvas.height = window.innerHeight;
+      drops = Array(Math.floor(matrixCanvas.width / 16)).fill(1);
+    }
+    resizeMatrix();
+
+    function drawMatrix() {
+      if (!matrixRunning) return;
+      mCtx.fillStyle = "rgba(5, 5, 8, 0.08)";
+      mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+      mCtx.fillStyle = "#ff4d94";
+      mCtx.font = "15px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        mCtx.fillText(text, i * 16, drops[i] * 16);
+        if (drops[i] * 16 > matrixCanvas.height && Math.random() > 0.96) drops[i] = 0;
+        drops[i]++;
+      }
+      requestAnimationFrame(drawMatrix);
+    }
+    drawMatrix();
+
+    /* ================= STARFIELD ================= */
+    const starsCanvas = document.getElementById("stars-canvas");
+    const sCtx = starsCanvas.getContext("2d");
+    let stars = [];
+
+    function resizeStars() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        r: Math.random() * 1.8 + 0.3,
+        speed: Math.random() * 0.35 + 0.08,
+        alpha: Math.random()
+      }));
+    }
+    resizeStars();
+
+    window.addEventListener("resize", () => {
+      if (matrixRunning) resizeMatrix();
+      resizeStars();
+    });
+
+    function drawStars() {
+      sCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      for (const s of stars) {
+        s.y -= s.speed;
+        if (s.y < 0) s.y = starsCanvas.height;
+        s.alpha += (Math.random() - 0.5) * 0.06;
+        s.alpha = Math.max(0.2, Math.min(1, s.alpha));
+        sCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    /* ================= SCENES ================= */
+    function showScene(id) {
+      document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    const matrixDisplay = document.getElementById("matrix-display");
+    const sequence = [
+      { text: "3", time: 900 },
+      { text: "2", time: 900 },
+      { text: "1", time: 900 },
+      { text: "Happy", time: 850 },
+      { text: "Birthday", time: 850 },
+      { text: FRIEND_NAME, time: 1000 },
+      { text: "❤", isHeart: true, time: 1200 }
+    ];
+
+    let stepIdx = 0;
+    function runIntro() {
+      if (stepIdx >= sequence.length) {
+        matrixRunning = false;
+        matrixCanvas.style.display = "none";
+        starsCanvas.style.display = "block";
+        drawStars();
+        showScene("scene-celebrate");
+        startFloatingHearts();
+        return;
+      }
+      const item = sequence[stepIdx];
+      matrixDisplay.textContent = item.text;
+      matrixDisplay.className = item.isHeart ? "matrix-heart" : "matrix-text";
+      void matrixDisplay.offsetWidth;
+      stepIdx++;
+      setTimeout(runIntro, item.time);
+    }
+    setTimeout(runIntro, 900);
+
+    let typeTimer = null;
+    function typeText(msg) {
+      const el = document.getElementById("type-message");
+      clearInterval(typeTimer);
+      el.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        el.textContent += msg[i];
+        i++;
+        if (i >= msg.length) clearInterval(typeTimer);
+      }, 30);
+    }
+
+    function goToCard() {
+      showScene("scene-card");
+      typeText("Tap the card to open your birthday book! ✨");
+    }
+
+    const pages = Array.from(document.querySelectorAll(".card-page"));
+    let flippedCount = 0;
+
+    pages.forEach(page => {
+      page.addEventListener("click", () => {
+        if (page.classList.contains("flipped")) return;
+        page.classList.add("flipped");
+        const msg = page.getAttribute("data-msg");
+        if (msg) typeText(msg);
+        flippedCount++;
+
+        if (flippedCount === pages.length) {
+          document.getElementById("tap-hint").textContent = "Loading final surprise...";
+          setTimeout(goToCollage, 900);
+        }
+      });
+    });
+
+    function goToCollage() {
+      showScene("scene-collage");
+      requestAnimationFrame(() => {
+        const stage = document.getElementById("heart-stage");
+        stage.innerHTML = "";
+
+        const count = 18;
+        const w = stage.clientWidth || 340;
+        const h = stage.clientHeight || 320;
+        const scale = Math.min(w, h) / 38;
+
+        for (let i = 0; i < count; i++) {
+          const t = (Math.PI * 2 * i) / count;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+          const tile = document.createElement("div");
+          tile.className = "heart-tile";
+          const img = document.createElement("img");
+          img.src = photoUrls[i % photoUrls.length];
+          img.alt = "Memory";
+          tile.appendChild(img);
+          stage.appendChild(tile);
+
+          setTimeout(() => {
+            tile.style.left = `${w / 2 + hx * scale}px`;
+            tile.style.top = `${h / 2 + hy * scale}px`;
+            tile.style.transform = "translate(-50%, -50%) scale(1)";
+            tile.classList.add("show");
+          }, i * 100 + 120);
+        }
+      });
+    }
+
+    function startFloatingHearts() {
+      const emojis = ["💖", "💕", "✨", "🎉", "🩷"];
+      setInterval(() => {
+        const h = document.createElement("div");
+        h.className = "floating-heart";
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = `${Math.random() * 100}vw`;
+        const dur = 4 + Math.random() * 4;
+        h.style.animationDuration = `${dur}s`;
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), dur * 1000);
+      }, 650);
+    }
+  </script>
+</body>
+</html>
